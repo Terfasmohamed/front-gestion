@@ -21,7 +21,7 @@ function Navbar() {
         <div className="flex items-center justify-between">
           {/* Logo/Brand */}
           <div className="flex items-center space-x-3">
-            <div className="bg-white bg-opacity-20 p-2 rounded-lg backdrop-blur-sm">
+            <div className=" bg-opacity-20 p-2 rounded-lg backdrop-blur-sm">
               <Wallet className="w-7 h-7 text-white" />
             </div>
             <span className="text-white text-2xl font-bold">FinanceApp</span>
@@ -42,6 +42,11 @@ function Navbar() {
             <li>
               <NavLink href="/employes" icon={Users}>
                 Employés
+              </NavLink>
+            </li>
+            <li>
+              <NavLink href="/statistiques" icon={TrendingUp}>
+                Statistiques
               </NavLink>
             </li>
           </ul>
@@ -73,6 +78,12 @@ function Navbar() {
               <li>
                 <NavLink href="/employes" icon={Users}>
                   Employés
+                </NavLink>
+              </li>
+              <li>
+                <NavLink href="/statistiques" icon={TrendingUp}>
+
+                  Statistiques
                 </NavLink>
               </li>
             </ul>

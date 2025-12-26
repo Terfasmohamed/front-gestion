@@ -109,7 +109,7 @@ function Entrées() {
             <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
               <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 sm:p-8 text-white">
                 <div className="flex items-center justify-center mb-3">
-                  <div className="bg-white bg-opacity-20 p-2 sm:p-3 rounded-full">
+                  <div className=" bg-opacity-20 p-2 sm:p-3 rounded-full">
                     <DollarSign className="w-6 h-6 sm:w-8 sm:h-8" />
                   </div>
                 </div>
@@ -204,7 +204,7 @@ function Entrées() {
             <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
               <div className="bg-gradient-to-r from-green-600 to-emerald-600 p-6 sm:p-8 text-white">
                 <div className="flex items-center justify-center mb-3">
-                  <div className="bg-white bg-opacity-20 p-2 sm:p-3 rounded-full">
+                  <div className=" bg-opacity-20 p-2 sm:p-3 rounded-full">
                     <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8" />
                   </div>
                 </div>
@@ -231,7 +231,7 @@ function Entrées() {
                   </div>
                   <button
                     onClick={() => setShowHistory(!showHistory)}
-                    className="text-sm sm:text-base bg-white bg-opacity-20 px-3 py-1 rounded-lg hover:bg-opacity-30 transition-all"
+                    className="text-sm sm:text-base  bg-opacity-20 px-3 py-1 rounded-lg hover:bg-opacity-30 transition-all"
                   >
                     {showHistory ? 'Masquer' : 'Afficher'}
                   </button>
