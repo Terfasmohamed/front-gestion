@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Users, DollarSign, Calendar, UserPlus, Plus, X, TrendingUp, History, ChevronDown, ChevronUp, Tag, Receipt, Wallet } from 'lucide-react';
+import { Users, DollarSign, Calendar, UserPlus, Plus, X, TrendingUp, History, ChevronDown, ChevronUp, Tag, Receipt, Wallet, FileText } from 'lucide-react';
 
 function Employes() {
   const formatNumber = (number) => {
@@ -33,9 +33,12 @@ function Employes() {
   const [employeeDetail, setEmployeeDetail] = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   
-  // Nouveaux états pour Net à payer
+  // États pour Net à payer
   const [showNetAPayer, setShowNetAPayer] = useState(false);
   const [netAPayerAmount, setNetAPayerAmount] = useState('');
+  const [netAPayerRemarque, setNetAPayerRemarque] = useState('');
+  const [netAPayerHistory, setNetAPayerHistory] = useState([]);
+  const [showNetAPayerHistory, setShowNetAPayerHistory] = useState(false);
 
   const API_URL = 'https://backend-gestion-shkd.onrender.com/api';
 
@@ -51,6 +54,7 @@ function Employes() {
     } else {
       setAdvanceHistory([]);
       setEmployeeDetail(null);
+      setNetAPayerHistory([]);
     }
   }, [selectedEmployee, showHistory]);
 
@@ -83,7 +87,9 @@ function Employes() {
       setLoadingHistory(true);
       const response = await fetch(`${API_URL}/employees/${employeeId}/advances`);
       const data = await response.json();
-      setAdvanceHistory(data);
+      // Inverser l'ordre pour afficher le plus récent en premier (dernier inséré en premier)
+      const reversedData = [... data].reverse();
+      setAdvanceHistory(reversedData);
     } catch (error) {
       console.error('Erreur lors du chargement de l\'historique:', error);
       setAdvanceHistory([]);
@@ -98,9 +104,13 @@ function Employes() {
       const response = await fetch(`${API_URL}/employees/${employeeId}/total-detail`);
       const data = await response.json();
       setEmployeeDetail(data);
+      // Inverser l'ordre pour afficher le plus récent en premier (dernier inséré en premier)
+      const reversedHistory = [...(data.netAPayerHistory || [])].reverse();
+      setNetAPayerHistory(reversedHistory);
     } catch (error) {
       console.error('Erreur lors du chargement du détail:', error);
       setEmployeeDetail(null);
+      setNetAPayerHistory([]);
     } finally {
       setLoadingDetail(false);
     }
@@ -136,6 +146,7 @@ function Employes() {
         setAdvanceAmount('');
         setDate(new Date().toISOString().split('T')[0]);
         await fetchEmployees();
+        
         if (showHistory) {
           await fetchAdvanceHistory(selectedEmployee);
           await fetchEmployeeDetail(selectedEmployee);
@@ -163,11 +174,12 @@ function Employes() {
       setLoading(true);
       const response = await fetch(`${API_URL}/employees/${selectedEmployee}/net-a-payer`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+        headers:  {
+          'Content-Type':  'application/json',
         },
-        body: JSON. stringify({
-          montant: parseFloat(netAPayerAmount)
+        body: JSON.stringify({
+          montant: parseFloat(netAPayerAmount),
+          remarque:  netAPayerRemarque
         })
       });
 
@@ -176,8 +188,10 @@ function Employes() {
       if (response.ok) {
         alert(`${formatNumber(parseFloat(netAPayerAmount))} DA ajouté au net à payer de ${employee?.name}`);
         setNetAPayerAmount('');
+        setNetAPayerRemarque('');
         setShowNetAPayer(false);
         await fetchEmployees();
+        
         if (showHistory) {
           await fetchEmployeeDetail(selectedEmployee);
         }
@@ -210,7 +224,7 @@ function Employes() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           name: newEmployeeName,
           type: newEmployeeType
         })
@@ -243,7 +257,7 @@ function Employes() {
   const selectedEmployeeTotal = selectedEmployeeData ?  selectedEmployeeData.total : 0;
   const selectedEmployeeType = selectedEmployeeData ? selectedEmployeeData.type : '';
   const selectedEmployeeNetAPayer = selectedEmployeeData ?  selectedEmployeeData.netAPayer : 0;
-  
+
   const getTypeIcon = (typeName) => {
     const type = purchaseTypes.find(t => t.name === typeName);
     return type?. icon || '📋';
@@ -258,20 +272,20 @@ function Employes() {
           {/* Formulaire Avance */}
           <div className="w-full">
             <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl sm:shadow-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-4 sm:p-6 md: p-8 text-white">
+              <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-4 sm:p-6 md:p-8 text-white">
                 <div className="flex items-center justify-center mb-2 sm:mb-3">
                   <div className="bg-opacity-20 p-2 sm:p-3 rounded-full">
                     <DollarSign className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8" />
                   </div>
                 </div>
-                <h2 className="text-xl sm:text-2xl md: text-3xl font-bold text-center">Avance Employé</h2>
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-center">Avance Employé</h2>
                 <p className="text-blue-100 text-center mt-1 sm:mt-2 text-xs sm:text-sm md:text-base">Gérez les avances sur salaire</p>
               </div>
 
               <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-5 md:space-y-6">
                 <div className="space-y-2">
                   <label htmlFor="employee" className="block text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                    <Users className="w-3. 5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
+                    <Users className="w-3. 5 h-3.5 sm:w-4 sm: h-4 flex-shrink-0" />
                     <span>Sélectionner un employé</span>
                   </label>
                   <div className="relative">
@@ -289,7 +303,7 @@ function Employes() {
                       <option value="">Choisir un employé... </option>
                       {employees. map((employee) => (
                         <option key={employee.id} value={employee.id}>
-                          {employee.name} ({employee. id}) {employee.type && `- ${getTypeIcon(employee.type)} ${employee.type}`}
+                          {employee.name} ({employee.id}) {employee.type && `- ${getTypeIcon(employee.type)} ${employee.type}`}
                         </option>
                       ))}
                     </select>
@@ -324,7 +338,7 @@ function Employes() {
                           </div>
                           <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-1.5 xs:gap-2">
                             <span className="text-xs sm:text-sm font-medium text-gray-700 flex items-center gap-1">
-                              <Wallet className="w-3.5 h-3.5" />
+                              <Wallet className="w-3. 5 h-3.5" />
                               Net à payer
                             </span>
                             <span className="text-sm sm:text-base font-bold text-green-600">
@@ -367,6 +381,7 @@ function Employes() {
                             <Wallet className="w-4 h-4" />
                             Ajouter au Net à payer
                           </h3>
+                          
                           <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                               <DollarSign className="w-4 h-4 text-gray-400" />
@@ -374,7 +389,7 @@ function Employes() {
                             <input
                               type="number"
                               value={netAPayerAmount}
-                              onChange={(e) => setNetAPayerAmount(e. target.value)}
+                              onChange={(e) => setNetAPayerAmount(e.target.value)}
                               placeholder="Montant à ajouter"
                               step="0.01"
                               disabled={loading}
@@ -384,12 +399,27 @@ function Employes() {
                               <span className="text-gray-500 font-medium text-xs sm:text-sm">DA</span>
                             </div>
                           </div>
+
+                          <div className="relative">
+                            <div className="absolute top-3 left-0 pl-3 pointer-events-none">
+                              <FileText className="w-4 h-4 text-gray-400" />
+                            </div>
+                            <textarea
+                              value={netAPayerRemarque}
+                              onChange={(e) => setNetAPayerRemarque(e. target.value)}
+                              placeholder="Remarque (optionnel) - Ex: Prime du mois, Bonus..."
+                              rows="3"
+                              disabled={loading}
+                              className="w-full pl-10 pr-3 py-2.5 border-2 border-green-200 rounded-lg focus:border-green-500 focus:ring-2 focus:ring-green-200 outline-none transition-all text-sm resize-none disabled:opacity-50"
+                            />
+                          </div>
+
                           <button
                             onClick={handleSubmitNetAPayer}
                             disabled={loading || !netAPayerAmount}
                             className="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white py-2.5 px-4 rounded-lg font-semibold text-sm shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            {loading ? 'Ajout.. .' : 'Confirmer l\'ajout'}
+                            {loading ? 'Ajout...' : 'Confirmer l\'ajout'}
                           </button>
                         </div>
                       )}
@@ -404,88 +434,131 @@ function Employes() {
                       </button>
 
                       {showHistory && (
-                        <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border-2 border-indigo-200 overflow-hidden">
-                          <div className="bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-3">
-                            <h3 className="text-white font-semibold text-xs sm:text-sm flex items-center gap-2">
-                              <History className="w-4 h-4" />
-                              Historique des avances
-                            </h3>
+                        <div className="space-y-3">
+                          {/* Historique des avances */}
+                          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border-2 border-indigo-200 overflow-hidden">
+                            <div className="bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-3">
+                              <h3 className="text-white font-semibold text-xs sm:text-sm flex items-center gap-2">
+                                <Receipt className="w-4 h-4" />
+                                Historique des avances
+                              </h3>
+                            </div>
+                            
+                            <div className="p-3 sm:p-4">
+                              {loadingHistory ? (
+                                <div className="text-center py-8">
+                                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
+                                  <p className="text-gray-500 text-xs mt-3">Chargement... </p>
+                                </div>
+                              ) : advanceHistory.length === 0 ? (
+                                <div className="text-center py-8">
+                                  <TrendingUp className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                                  <p className="text-gray-500 text-xs">
+                                    Aucune avance enregistrée
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
+                                  {advanceHistory.map((advance, index) => (
+                                    <div
+                                      key={index}
+                                      className="bg-white p-3 rounded-lg border border-indigo-100 hover:shadow-sm transition-shadow"
+                                    >
+                                      <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-2">
+                                        <div className="flex items-center gap-2">
+                                          <Calendar className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" />
+                                          <span className="text-xs font-medium text-gray-700">
+                                            {formatDate(advance.date)}
+                                          </span>
+                                        </div>
+                                        <span className="text-sm font-bold text-indigo-600">
+                                          {formatNumber(advance.amount)} DA
+                                        </span>
+                                      </div>
+                                    </div>
+                                  ))}
+                                  
+                                  {/* Résumé financier */}
+                                  {employeeDetail && (
+                                    <div className="space-y-2 mt-3">
+                                      <div className="bg-gradient-to-r from-blue-100 to-indigo-100 p-3 rounded-lg border border-blue-300">
+                                        <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-1.5">
+                                          <span className="text-xs font-bold text-gray-700">TOTAL AVANCES</span>
+                                          <span className="text-base font-bold text-blue-600">
+                                            {formatNumber(employeeDetail.totalAvances)} DA
+                                          </span>
+                                        </div>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                          {advanceHistory.length} avance{advanceHistory.length > 1 ?  's' : ''}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
                           </div>
-                          
-                          <div className="p-3 sm:p-4">
-                            {loadingHistory ? (
-                              <div className="text-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
-                                <p className="text-gray-500 text-xs mt-3">Chargement...</p>
+
+                          {/* Historique Net à payer */}
+                          {netAPayerHistory.length > 0 && (
+                            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border-2 border-green-200 overflow-hidden">
+                              <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-4 py-3">
+                                <h3 className="text-white font-semibold text-xs sm:text-sm flex items-center gap-2">
+                                  <Wallet className="w-4 h-4" />
+                                  Historique Net à payer
+                                </h3>
                               </div>
-                            ) : advanceHistory.length === 0 ? (
-                              <div className="text-center py-8">
-                                <TrendingUp className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                                <p className="text-gray-500 text-xs">
-                                  Aucune avance enregistrée
+                              <div className="p-3 sm:p-4">
+                                <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
+                                  {netAPayerHistory.map((entry, index) => (
+                                    <div key={index} className="bg-white p-3 rounded-lg border border-green-100 hover: shadow-sm transition-shadow">
+                                      {/* Remarque en premier */}
+                                      {entry.remarque && (
+                                        <div className="flex items-start gap-2 bg-green-50 p-2 rounded mb-2">
+                                          <FileText className="w-3 h-3 text-green-600 mt-0.5 flex-shrink-0" />
+                                          <p className="text-xs text-green-700 font-medium">{entry.remarque}</p>
+                                        </div>
+                                      )}
+                                      {/* Montant et date ensuite */}
+                                      <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-2">
+                                        <div className="flex items-center gap-2">
+                                          <Calendar className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
+                                          <span className="text-xs font-medium text-gray-700">{formatDate(entry.date)}</span>
+                                        </div>
+                                        <span className="text-sm font-bold text-green-600">{formatNumber(entry.montant)} DA</span>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Résumé final */}
+                          {employeeDetail && (
+                            <div className="space-y-2 mt-3">
+                              <div className="bg-gradient-to-r from-green-100 to-emerald-100 p-3 rounded-lg border border-green-300">
+                                <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-1.5">
+                                  <span className="text-xs font-bold text-gray-700">NET À PAYER</span>
+                                  <span className="text-base font-bold text-green-600">
+                                    {formatNumber(employeeDetail.netAPayer)} DA
+                                  </span>
+                                </div>
+                              </div>
+                              
+                              <div className="bg-gradient-to-r from-orange-100 to-red-100 p-3 rounded-lg border-2 border-orange-400">
+                                <div className="flex flex-col xs:flex-row xs:justify-between xs: items-center gap-1.5">
+                                  <span className="text-xs font-bold text-gray-700">RESTE À PAYER</span>
+                                  <span className="text-lg font-bold text-orange-600">
+                                    {formatNumber(employeeDetail.resteAPayer)} DA
+                                  </span>
+                                </div>
+                                <p className="text-xs text-gray-600 mt-2">
+                                  Net ({formatNumber(employeeDetail.netAPayer)}) - Avances ({formatNumber(employeeDetail.totalAvances)})
                                 </p>
                               </div>
-                            ) : (
-                              <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
-                                {advanceHistory.map((advance, index) => (
-                                  <div
-                                    key={index}
-                                    className="bg-white p-3 rounded-lg border border-indigo-100 hover:shadow-sm transition-shadow"
-                                  >
-                                    <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-2">
-                                      <div className="flex items-center gap-2">
-                                        <Calendar className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" />
-                                        <span className="text-xs font-medium text-gray-700">
-                                          {formatDate(advance.date)}
-                                        </span>
-                                      </div>
-                                      <span className="text-sm font-bold text-indigo-600">
-                                        {formatNumber(advance.amount)} DA
-                                      </span>
-                                    </div>
-                                  </div>
-                                ))}
-                                
-                                {/* Résumé financier */}
-                                {employeeDetail && (
-                                  <div className="space-y-2 mt-3">
-                                    <div className="bg-gradient-to-r from-blue-100 to-indigo-100 p-3 rounded-lg border border-blue-300">
-                                      <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-1.5">
-                                        <span className="text-xs font-bold text-gray-700">TOTAL AVANCES</span>
-                                        <span className="text-base font-bold text-blue-600">
-                                          {formatNumber(employeeDetail.totalAvances)} DA
-                                        </span>
-                                      </div>
-                                      <p className="text-xs text-gray-500 mt-1">
-                                        {advanceHistory.length} avance{advanceHistory.length > 1 ? 's' : ''}
-                                      </p>
-                                    </div>
-                                    
-                                    <div className="bg-gradient-to-r from-green-100 to-emerald-100 p-3 rounded-lg border border-green-300">
-                                      <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-1.5">
-                                        <span className="text-xs font-bold text-gray-700">NET À PAYER</span>
-                                        <span className="text-base font-bold text-green-600">
-                                          {formatNumber(employeeDetail.netAPayer)} DA
-                                        </span>
-                                      </div>
-                                    </div>
-                                    
-                                    <div className="bg-gradient-to-r from-orange-100 to-red-100 p-3 rounded-lg border-2 border-orange-400">
-                                      <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-1.5">
-                                        <span className="text-xs font-bold text-gray-700">RESTE À PAYER</span>
-                                        <span className="text-lg font-bold text-orange-600">
-                                          {formatNumber(employeeDetail.resteAPayer)} DA
-                                        </span>
-                                      </div>
-                                      <p className="text-xs text-gray-600 mt-2">
-                                        Net ({formatNumber(employeeDetail.netAPayer)}) - Avances ({formatNumber(employeeDetail.totalAvances)})
-                                      </p>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -570,7 +643,7 @@ function Employes() {
                       disabled={loading}
                       className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white py-2.5 sm:py-3 px-6 sm:px-8 rounded-lg sm:rounded-xl font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Plus className="w-4 h-4 sm:w-5 sm: h-5" />
+                      <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
                       Ajouter un employé
                     </button>
                   </div>
@@ -629,7 +702,7 @@ function Employes() {
                         >
                           <option value="">Sélectionner un type... </option>
                           {purchaseTypes.map((type) => (
-                            <option key={type. name} value={type.name}>
+                            <option key={type.name} value={type.name}>
                               {type.icon} {type.name}
                             </option>
                           ))}
