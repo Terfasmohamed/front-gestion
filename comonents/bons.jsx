@@ -46,7 +46,7 @@ function Bons() {
     { value: 'all', label: 'Tout', icon: '🗂️' }
   ];
 
-  const iconOptions = ['📦', '🚗', '📄', '✨', '🏭', '🔧', '💡', '🏢', '📱', '🖥️', '🍔', '⚡'];
+  const iconOptions = ['📦', '🚗', '📄', '✨', '🏭', '🔧', '💡', '🏢', '📱', '🖥️', '🍔', '⚡','🏗️','🚛'];
 
   useEffect(() => {
     fetchPurchaseTypes();
